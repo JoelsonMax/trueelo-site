@@ -154,7 +154,7 @@
     <h1>Anúncios que trazem resultado, com <em>números que você acompanha</em>.</h1>
     <p>A True Elo cuida do seu tráfego pago no Google e na Meta, mede o que acontece depois do clique e mostra tudo em relatórios claros, todo mês.</p>
     <div class="acoes">
-      <a class="btn btn-primario" href="#diagnostico">Quero minha análise gratuita</a>
+      <a class="btn btn-primario" href="analise.html">Quero minha análise gratuita</a>
       <a class="btn btn-secundario" href="#como-funciona">Como funciona</a>
     </div>
   </div>
@@ -283,96 +283,6 @@
   </div>
 </section>
 
-<section id="diagnostico" class="alt">
-  <div class="wrap">
-    <h2 class="titulo">Receba uma análise gratuita do seu negócio</h2>
-    <p class="subtitulo">Preencha em 1 minuto. Você recebe um e-mail de confirmação e pode falar com a equipe agora mesmo pelo WhatsApp.</p>
-    <div class="form-card">
-      <form id="form-lead" novalidate>
-        <div class="grade-form">
-          <div class="campo">
-            <label for="f-nome">Seu nome</label>
-            <input id="f-nome" name="name" maxlength="80" autocomplete="name" required>
-          </div>
-          <div class="campo">
-            <label for="f-empresa">Nome da empresa</label>
-            <input id="f-empresa" name="company" maxlength="120" autocomplete="organization" required>
-          </div>
-          <div class="campo">
-            <label for="f-email">E-mail</label>
-            <input id="f-email" name="email" type="email" maxlength="120" autocomplete="email" required>
-          </div>
-          <div class="campo">
-            <label for="f-whats">WhatsApp (com DDD)</label>
-            <input id="f-whats" name="whatsapp" type="tel" maxlength="20" autocomplete="tel" placeholder="(83) 90000-0000" required>
-          </div>
-        </div>
-
-        <div class="campo campo-largo">
-          <label for="f-fat">Faturamento mensal aproximado</label>
-          <select id="f-fat" name="faturamento" required>
-            <option value="">Selecione uma faixa</option>
-            <option>Até R$ 20 mil por mês</option>
-            <option>De R$ 20 mil a R$ 100 mil por mês</option>
-            <option>De R$ 100 mil a R$ 500 mil por mês</option>
-            <option>Acima de R$ 500 mil por mês</option>
-          </select>
-        </div>
-
-        <fieldset class="perguntas">
-          <legend>Conte um pouco mais sobre o seu momento</legend>
-
-          <div class="pergunta">
-            <p>Qual é o seu principal objetivo com anúncios?</p>
-            <label><input type="radio" name="q0" value="Vender mais pelo site ou pela loja" required> Vender mais pelo site ou pela loja</label>
-            <label><input type="radio" name="q0" value="Gerar contatos e orçamentos"> Gerar contatos e orçamentos</label>
-            <label><input type="radio" name="q0" value="Ser encontrado no Google"> Ser encontrado no Google</label>
-            <label><input type="radio" name="q0" value="Lançar um produto ou serviço novo"> Lançar um produto ou serviço novo</label>
-          </div>
-
-          <div class="pergunta">
-            <p>Você já investe em tráfego pago hoje?</p>
-            <label><input type="radio" name="q1" value="Não, ainda não invisto" required> Não, ainda não invisto</label>
-            <label><input type="radio" name="q1" value="Sim, até R$ 2 mil por mês"> Sim, até R$ 2 mil por mês</label>
-            <label><input type="radio" name="q1" value="Sim, mais de R$ 2 mil por mês"> Sim, mais de R$ 2 mil por mês</label>
-          </div>
-
-          <div class="pergunta">
-            <p>Quando você quer começar?</p>
-            <label><input type="radio" name="q2" value="Esta semana" required> Esta semana</label>
-            <label><input type="radio" name="q2" value="Neste mês"> Neste mês</label>
-            <label><input type="radio" name="q2" value="Só estou pesquisando"> Só estou pesquisando</label>
-          </div>
-
-          <div class="pergunta">
-            <p>Seu site já tem Pixel da Meta ou Google Analytics instalado?</p>
-            <label><input type="radio" name="q3" value="Sim" required> Sim</label>
-            <label><input type="radio" name="q3" value="Não"> Não</label>
-            <label><input type="radio" name="q3" value="Não sei"> Não sei</label>
-          </div>
-        </fieldset>
-
-        <input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-        <label class="lgpd">
-          <input type="checkbox" id="f-lgpd" name="lgpd">
-          <span>Li e aceito a <a href="https://portal.trueelo.com.br/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> e autorizo a True Elo a usar meus dados para me responder.</span>
-        </label>
-
-        <button class="btn btn-primario btn-enviar" type="submit" id="btn-enviar">Quero minha análise gratuita</button>
-        <p class="erro" id="erro" role="alert"></p>
-      </form>
-
-      <div id="sucesso" class="sucesso" hidden>
-        <h3 id="sucesso-titulo">Tudo certo!</h3>
-        <p>Recebemos suas respostas e enviamos uma confirmação para o seu e-mail.</p>
-        <p>Quer adiantar a conversa? Clique abaixo para falar com a equipe no WhatsApp.</p>
-        <a id="btn-whats" class="btn btn-primario" href="https://wa.me/5583986045199" target="_blank" rel="noopener">Falar no WhatsApp</a>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section class="contato alt" id="contato">
   <div class="wrap">
     <h2 class="titulo">Fale com a gente</h2>
@@ -421,69 +331,6 @@
     L.circleMarker([lat, lng], { radius: 11, color: '#4fc3df', weight: 3, fillColor: '#389cb6', fillOpacity: 0.9 }).addTo(mapa).bindPopup('<strong>True Elo</strong><br>R. Conde Deu, 132 · Jardim Europa<br>Santa Rita (PB)');
   })();
 </script>
-<script>
-  (function () {
-    var ENDPOINT = 'https://luoxfwuhcqlhwsxoxykf.supabase.co/functions/v1/captacao-lead';
-    var WHATS = '5583986045199';
-    var form = document.getElementById('form-lead');
-    var erro = document.getElementById('erro');
-    var botao = document.getElementById('btn-enviar');
 
-    form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      erro.textContent = '';
-      var d = new FormData(form);
-      var nome = (d.get('name') || '').trim();
-      var empresa = (d.get('company') || '').trim();
-      if (!nome || !empresa || !d.get('email') || !d.get('whatsapp') || !d.get('faturamento')) {
-        erro.textContent = 'Preencha todos os campos.';
-        return;
-      }
-      if (!document.getElementById('f-lgpd').checked) {
-        erro.textContent = 'Aceite a Política de Privacidade para continuar.';
-        return;
-      }
-      var respostas = {};
-      for (var i = 0; i < 4; i++) {
-        var marcado = form.querySelector('input[name="q' + i + '"]:checked');
-        if (!marcado) { erro.textContent = 'Responda todas as perguntas.'; return; }
-        respostas[String(i)] = marcado.value;
-      }
-      var payload = {
-        name: nome,
-        company: empresa,
-        email: d.get('email'),
-        whatsapp: d.get('whatsapp'),
-        faturamento: d.get('faturamento'),
-        lgpd: true,
-        respostas: respostas,
-        site: d.get('site') || ''
-      };
-
-      botao.disabled = true;
-      botao.textContent = 'Enviando...';
-      fetch(ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      })
-      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
-      .then(function (res) {
-        if (!res.ok) throw new Error(res.body && res.body.error ? res.body.error : 'Não foi possível enviar.');
-        document.getElementById('sucesso-titulo').textContent = 'Tudo certo, ' + nome.split(' ')[0] + '!';
-        var texto = 'Olá, sou ' + nome + ' da ' + empresa + '. Acabei de preencher o formulário no site da True Elo.';
-        document.getElementById('btn-whats').href = 'https://wa.me/' + WHATS + '?text=' + encodeURIComponent(texto);
-        form.hidden = true;
-        document.getElementById('sucesso').hidden = false;
-        document.getElementById('sucesso').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      })
-      .catch(function (err) {
-        erro.textContent = err.message || 'Erro ao enviar. Tente de novo em instantes.';
-        botao.disabled = false;
-        botao.textContent = 'Quero minha análise gratuita';
-      });
-    });
-  })();
-</script>
 </body>
 </html>
