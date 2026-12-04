@@ -38,7 +38,8 @@
   .btn-primario:hover{transform:translateY(-1px);box-shadow:0 12px 30px rgba(79,195,223,.35)}
   .btn-secundario{background:transparent;color:#fff;border-color:var(--border)}
   .btn-secundario:hover{background:var(--surface-2)}
-  .btn-login{background:var(--grad-cyan);color:#fff;padding:9px 18px;font-size:.9rem;box-shadow:0 6px 18px rgba(79,195,223,.25)}
+  .btn-login{background:transparent;color:var(--muted);padding:8px 12px;font-size:.88rem;border:1px solid var(--border);box-shadow:none}
+  .btn-login:hover{color:#fff;background:var(--surface-2)}
 
   .hero{position:relative;overflow:hidden;padding:110px 0 100px;background:radial-gradient(900px 500px at 80% -10%,rgba(56,156,182,.22),transparent 60%),radial-gradient(700px 400px at -10% 110%,rgba(37,99,235,.18),transparent 60%),var(--bg)}
   .tag{display:inline-block;background:var(--surface-2);border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:999px;font-size:.85rem;margin-bottom:22px}
@@ -144,7 +145,7 @@
 <main>
 <section id="diagnostico" style="min-height:calc(100vh - 68px)">
   <div class="wrap">
-    <h2 class="titulo">Receba uma análise gratuita do seu negócio</h2>
+    <h2 class="titulo">Descubra quanto sua empresa pode vender a mais</h2>
     <p class="subtitulo">Preencha em 1 minuto. Você recebe um e-mail de confirmação e pode falar com a equipe agora mesmo pelo WhatsApp.</p>
     <div class="form-card">
       <form id="form-lead" novalidate>
@@ -218,7 +219,7 @@
           <span>Li e aceito a <a href="https://portal.trueelo.com.br/privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> e autorizo a True Elo a usar meus dados para me responder.</span>
         </label>
 
-        <button class="btn btn-primario btn-enviar" type="submit" id="btn-enviar">Quero minha análise gratuita</button>
+        <button class="btn btn-primario btn-enviar" type="submit" id="btn-enviar">Quero aumentar minhas vendas</button>
         <p class="erro" id="erro" role="alert"></p>
       </form>
 
@@ -307,7 +308,7 @@
       .catch(function (err) {
         erro.textContent = err.message || 'Erro ao enviar. Tente de novo em instantes.';
         botao.disabled = false;
-        botao.textContent = 'Quero minha análise gratuita';
+        botao.textContent = 'Quero aumentar minhas vendas';
       });
     });
   })();
