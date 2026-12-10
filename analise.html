@@ -34,7 +34,7 @@
   @keyframes flutua{to{transform:translate(40px,30px) scale(1.08)}}
 
   /* Topo */
-  .topo{position:sticky;top:0;z-index:5;padding:max(14px,env(safe-area-inset-top)) 20px 0;background:linear-gradient(var(--bg) 60%,transparent)}
+  .topo{position:sticky;top:0;z-index:5;padding:max(14px,env(safe-area-inset-top)) 20px 10px;background:rgba(0,0,27,.92);backdrop-filter:blur(10px)}
   .topo-linha{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;height:44px}
   .marca{font-weight:800;font-size:1.15rem;color:#fff;text-decoration:none;letter-spacing:-.3px}
   .voltar{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--border);color:var(--muted);padding:7px 12px;border-radius:999px;font-size:.85rem;cursor:pointer;transition:color .2s,border-color .2s,opacity .3s}
@@ -128,11 +128,12 @@
   .enviando{text-align:center;padding:40px 0}
   .giro{width:54px;height:54px;margin:0 auto 22px;border-radius:50%;border:4px solid rgba(79,195,223,.18);border-top-color:var(--cyan-2);animation:gira .8s linear infinite}
   @keyframes gira{to{transform:rotate(360deg)}}
-  .agenda{margin-top:22px;border-radius:16px;overflow:hidden;background:#fff;min-height:660px;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
-  .agenda-carregando{display:grid;place-items:center;min-height:660px;color:#555;font-size:.95rem}
+  .agenda{margin-top:22px;border-radius:16px;overflow:hidden;background:#fff;height:720px;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+  .agenda iframe{display:block;width:100%!important;height:100%!important;border:0}
+  .agenda-carregando{display:grid;place-items:center;height:100%;color:#555;font-size:.95rem}
   .ou{display:flex;align-items:center;gap:12px;margin:26px 0 14px;color:var(--muted);font-size:.85rem}
   .ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--border)}
-  @media (max-width:560px){.agenda,.agenda-carregando{min-height:1000px}}
+  @media (max-width:640px){.agenda{height:1060px;margin-left:-12px;margin-right:-12px}}
   /* Sucesso */
   .sucesso{text-align:center}
   .check{width:84px;height:84px;margin:0 auto 22px;border-radius:50%;background:var(--grad);display:grid;place-items:center;box-shadow:0 0 0 10px rgba(79,195,223,.10),0 18px 40px -10px rgba(79,195,223,.6);animation:estoura .6s var(--ease) both}
@@ -457,7 +458,7 @@
       '&a1=' + encodeURIComponent('Empresa: ' + dados.company + ' | WhatsApp: ' + dados.whatsapp + ' | Objetivo: ' + respostas.objetivo + ' | Faturamento: ' + respostas.faturamento + ' | Prazo: ' + respostas.prazo);
     function monta() {
       caixa.innerHTML = '';
-      window.Calendly.initInlineWidget({ url: url, parentElement: caixa });
+      window.Calendly.initInlineWidget({ url: url, parentElement: caixa, resize: false });
     }
     if (window.Calendly) return monta();
     var js = document.createElement('script');
