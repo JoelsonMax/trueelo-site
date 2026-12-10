@@ -464,7 +464,7 @@
   });
 
   // ---------- Páginas ----------
-  var NOMES_FIXOS = { 'index.html': 'Página inicial', 'analise.html': 'Página do diagnóstico' };
+  var NOMES_FIXOS = { 'index.html': 'Página inicial', 'analise.html': 'Página do diagnóstico', '404.html': 'Página de erro (endereço que não existe)' };
   var listaPaginas = [];
   function nomePagina(p) { return NOMES_FIXOS[p.path] || p.title || p.path; }
   function enderecoPagina(path) { return path === 'index.html' ? 'trueelo.com.br' : 'trueelo.com.br/' + path; }
@@ -504,7 +504,7 @@
       var b = document.createElement('b'); b.textContent = nomePagina(p);
       var a = document.createElement('a'); a.className = 'endereco'; a.href = urlPagina(p.path); a.target = '_blank'; a.rel = 'noopener'; a.textContent = enderecoPagina(p.path) + ' ↗';
       info.appendChild(b); info.appendChild(a);
-      if (p.protegida) { var sp = document.createElement('span'); sp.textContent = ' · página principal, não pode ser apagada'; info.appendChild(sp); }
+      if (p.protegida) { var sp = document.createElement('span'); sp.textContent = ' · página do sistema, não pode ser apagada'; info.appendChild(sp); }
       var acoes = document.createElement('div'); acoes.className = 'botoes-item';
       acoes.appendChild(botao('Editar', 'btn-pri', function () { abrirNoEditor(p.path); }));
       acoes.appendChild(botao('Duplicar', '', function () { novaPagina(p.path); }));
