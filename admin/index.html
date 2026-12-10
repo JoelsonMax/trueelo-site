@@ -987,6 +987,12 @@
     nome: function (el) {
       var t = el.tagName.toLowerCase();
       if (t === 'a' && /btn/.test(el.className)) return 'Botão';
+      if (el.classList.contains('te-video')) return 'Vídeo';
+      if (el.classList.contains('te-html')) return 'HTML';
+      if (el.classList.contains('te-espaco')) return 'Espaço';
+      if (t === 'hr') return 'Divisor';
+      if (el.classList.contains('cartao')) return 'Cartão';
+      if (el.classList.contains('grade')) return 'Colunas';
       return NOMES[t] || t.toUpperCase();
     },
     mostraPainel: function (el) {
@@ -1123,7 +1129,7 @@
       var g2 = grupo('Espaçamento e tamanho');
       numero(g2, 'Espaço acima', 'margin-top');
       numero(g2, 'Espaço abaixo', 'margin-bottom');
-      numero(g2, 'Espaço interno', 'padding');
+      if (!el.classList.contains('te-video')) numero(g2, 'Espaço interno', 'padding');
       if (el.classList.contains('te-espaco')) numero(g2, 'Altura', 'height');
       var lm = linha(g2, 'Largura máxima'), im = document.createElement('input'); im.type = 'text'; im.placeholder = 'ex.: 600px ou 80%';
       im.value = el.style.maxWidth || ''; im.onchange = function () { var v = im.value.trim(); if (/^\d+$/.test(v)) v += 'px'; aplica('max-width', v); if (v && !el.style.marginLeft) { el.style.marginLeft = 'auto'; el.style.marginRight = 'auto'; self.mudou(); } };
