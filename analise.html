@@ -39,7 +39,7 @@
   .marca{font-weight:800;font-size:1.15rem;color:#fff;text-decoration:none;letter-spacing:-.3px}
   .voltar{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--border);color:var(--muted);padding:7px 12px;border-radius:999px;font-size:.85rem;cursor:pointer;transition:color .2s,border-color .2s,opacity .3s}
   .voltar:hover{color:#fff;border-color:var(--border-2)}
-  .voltar[hidden]{display:inline-flex;opacity:0;pointer-events:none}
+  .voltar.oculto{opacity:0;pointer-events:none}
   .progresso{max-width:640px;margin:12px auto 0;height:5px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden}
   .progresso i{display:block;height:100%;width:0;background:var(--grad);border-radius:999px;transition:width .6s var(--ease);box-shadow:0 0 14px rgba(79,195,223,.55)}
   .contador{max-width:640px;margin:8px auto 0;font-size:.8rem;color:var(--muted);text-align:right;min-height:1.1em}
@@ -121,6 +121,7 @@
   .seguro{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:14px;font-size:.8rem;color:var(--muted)}
   .seguro svg{width:14px;height:14px}
   .msg-erro{color:#f87171;font-size:.9rem;margin-top:12px;min-height:1.2em;text-align:center}
+  [hidden]{display:none!important}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 
   /* Sucesso */
@@ -143,7 +144,7 @@
 <header class="topo">
   <div class="topo-linha">
     <a class="marca" href="./">True Elo</a>
-    <button class="voltar" id="voltar" type="button" hidden aria-label="Voltar para a pergunta anterior">
+    <button class="voltar oculto" id="voltar" type="button" aria-label="Voltar para a pergunta anterior">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
       Voltar
     </button>
@@ -311,7 +312,7 @@
     if (nome === 'sucesso') feito = total;
     barra.style.width = (feito / total * 100) + '%';
     contador.textContent = (nome.charAt(0) === 'q') ? (idx) + ' de ' + QUIZ.length : (nome === 'contato' ? 'Última etapa' : '');
-    voltar.hidden = !(nome.charAt(0) === 'q' || nome === 'contato');
+    voltar.classList.toggle('oculto', !(nome.charAt(0) === 'q' || nome === 'contato'));
   }
 
   function ir(destino, paraTras) {
@@ -418,7 +419,7 @@
       var primeiro = nome.split(' ')[0];
       document.getElementById('ok-titulo').textContent = 'Tudo certo, ' + primeiro + '!';
       document.getElementById('ok-texto').textContent = 'Recebemos as respostas da ' + empresa + ' e enviamos uma confirmação para o seu e-mail. Quer adiantar? Fale agora com a equipe.';
-      var texto = 'Olá! Sou ' + nome + ', da ' + empresa + '. Acabei de responder o diagnóstico no site da True Elo e quero aumentar minhas vendas.';
+      var texto = 'Olá! Sou ' + nome + ', da ' + empresa.replace(/[.\s]+$/, '') + '. Acabei de responder o diagnóstico no site da True Elo e quero aumentar minhas vendas.';
       document.getElementById('btn-whats').href = 'https://wa.me/' + WHATS + '?text=' + encodeURIComponent(texto);
       if (CALENDLY_URL) {
         var ag = document.getElementById('btn-agenda');
