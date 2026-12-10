@@ -146,6 +146,7 @@
   .proximos h3{font-size:.95rem;margin-bottom:12px}
   .proximos ol{padding-left:20px;color:var(--muted);line-height:1.7;font-size:.94rem}
 </style>
+<script src="/js/track.js" defer></script>
 </head>
 <body>
 
@@ -272,6 +273,16 @@
   var WHATS = '5583986045199';
   // Link do Calendly da True Elo (ex.: https://calendly.com/seu-usuario/30min). Vazio = botão de agendar escondido.
   var CALENDLY_URL = 'https://calendly.com/agenciatrueelo/30min';
+  // Os valores salvos no painel (trueelo.com.br/admin → Integrações) substituem os acima
+  function aplicaConfig() {
+    if (!window.TE || !TE.whenConfig) return;
+    TE.whenConfig.then(function (c) {
+      if (c.site_calendly_url) CALENDLY_URL = c.site_calendly_url;
+      if (c.site_whatsapp) WHATS = c.site_whatsapp.replace(/\D/g, '');
+    });
+  }
+  if (document.readyState === 'complete') aplicaConfig(); else window.addEventListener('load', aplicaConfig);
+  function track(n, d, u) { try { if (window.TE) TE.track(n, d, u); } catch (x) {} }
 
   var QUIZ = [
     { id: 'objetivo', titulo: 'O que você mais quer para a sua empresa agora?', opcoes: ['Atrair clientes novos', 'Vender mais para quem já me conhece', 'Parar de depender só de indicação', 'Lançar um produto ou serviço novo'] },
@@ -353,7 +364,7 @@
     }, 300);
   }
 
-  document.getElementById('comecar').addEventListener('click', function () { ir('contato'); });
+  document.getElementById('comecar').addEventListener('click', function () { track('ViewContent', { content_name: 'Diagnóstico iniciado' }); ir('contato'); });
   voltar.addEventListener('click', function () {
     if (historico.length > 1) ir(historico[historico.length - 2], true);
   });
@@ -421,7 +432,8 @@
     if (falhas.some(Boolean)) { erro.textContent = 'Confira os campos destacados.'; return; }
     if (!document.getElementById('f-lgpd').checked) { erro.textContent = 'Marque o aceite da Política de Privacidade para continuar.'; return; }
     dados = { name: nome, company: empresa, email: email, whatsapp: tel, lgpd: true, site: form.elements.site.value };
-    try { if (window.fbq) fbq('track', 'Contact'); } catch (x) {}
+    if (window.TE) TE.setUser({ email: email, phone: tel, name: nome });
+    track('Contact', { content_name: 'Dados do diagnóstico' });
     ir('q0');
   });
 
@@ -440,7 +452,7 @@
       document.getElementById('ok-titulo').textContent = 'Tudo certo, ' + primeiro + '! Agora escolha o melhor horário.';
       var texto = 'Olá! Sou ' + dados.name + ', da ' + dados.company.replace(/[.\s]+$/, '') + '. Acabei de responder o diagnóstico no site da True Elo e quero aumentar minhas vendas.';
       document.getElementById('btn-whats').href = 'https://wa.me/' + WHATS + '?text=' + encodeURIComponent(texto);
-      try { if (window.gtag) gtag('event', 'generate_lead', { form: 'diagnostico' }); if (window.fbq) fbq('track', 'Lead'); } catch (x) {}
+      track('Lead', { content_name: 'Diagnóstico concluído', content_category: respostas.faturamento, value: 1, currency: 'BRL' });
       ir('sucesso');
       carregarAgenda();
     })
@@ -476,9 +488,10 @@
     if (e.origin.indexOf('calendly.com') < 0 || !e.data || e.data.event !== 'calendly.event_scheduled') return;
     document.getElementById('ok-titulo').textContent = 'Conversa agendada! Até lá, ' + (dados ? dados.name.split(' ')[0] : '') + '.';
     document.getElementById('ok-texto').textContent = 'Você vai receber a confirmação e o link da reunião no seu e-mail.';
-    try { if (window.fbq) fbq('track', 'Schedule'); if (window.gtag) gtag('event', 'schedule_call'); } catch (x) {}
+    track('Schedule', { content_name: 'Conversa agendada no Calendly', value: 1, currency: 'BRL' });
   });
 
+  document.getElementById('btn-whats').addEventListener('click', function () { track('Contact', { content_name: 'WhatsApp' }); });
   atualizaTopo('inicio');
 })();
 </script>
