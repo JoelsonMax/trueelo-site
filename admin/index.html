@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do site · True Elo</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#00001b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#00001b; --bg-2:#050a2e; --panel:#060b3a; --panel-2:#0a1247;
+    --border:rgba(255,255,255,.09); --border-2:rgba(255,255,255,.16);
+    --text:#f1f4fa; --muted:#9aa3bd; --cyan:#389cb6; --cyan-2:#4fc3df;
+    --grad:linear-gradient(135deg,#4fc3df,#2f7fd6); --ok:#34d399; --erro:#f87171; --aviso:#fbbf24;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;font-size:14px}
+  button,input,select{font:inherit;color:inherit}
+  a{color:var(--cyan-2)}
+  [hidden]{display:none!important}
+
+  /* Login */
+  .login{min-height:100%;display:grid;place-items:center;padding:24px;background:radial-gradient(700px 400px at 80% 0,rgba(56,156,182,.2),transparent 60%),var(--bg)}
+  .login form{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:30px}
+  .login h1{font-size:1.4rem;margin-bottom:6px}
+  .login p{color:var(--muted);margin-bottom:22px;line-height:1.5}
+
+  .campo{margin-bottom:14px}
+  .campo label{display:block;font-weight:600;font-size:.86rem;margin-bottom:6px}
+  .campo input,.campo select{width:100%;background:var(--bg);border:1px solid var(--border-2);border-radius:10px;padding:11px 12px;font-size:.95rem}
+  .campo input:focus,.campo select:focus{outline:none;border-color:var(--cyan-2);box-shadow:0 0 0 3px rgba(79,195,223,.18)}
+  .campo small{display:block;color:var(--muted);margin-top:5px;line-height:1.45;font-size:.8rem}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--border-2);background:transparent;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,opacity .15s}
+  .btn:hover{background:rgba(255,255,255,.06)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-pri{background:var(--grad);border-color:transparent;color:#fff}
+  .btn-pri:hover{background:var(--grad);filter:brightness(1.07)}
+  .btn-perigo{color:var(--erro);border-color:rgba(248,113,113,.4)}
+  .btn-sm{padding:6px 10px;font-size:.82rem;border-radius:8px}
+  .btn-full{width:100%;padding:12px}
+  .msg{margin-top:12px;min-height:1.2em;font-size:.88rem}
+  .msg.erro{color:var(--erro)} .msg.ok{color:var(--ok)}
+
+  /* App */
+  .app{display:flex;flex-direction:column;height:100%}
+  .barra{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--border);background:var(--bg-2);flex-wrap:wrap}
+  .marca{font-weight:800;font-size:1.05rem;white-space:nowrap}
+  .marca span{color:var(--muted);font-weight:500;margin-left:6px;font-size:.85rem}
+  .abas{display:flex;gap:4px;background:rgba(255,255,255,.04);padding:4px;border-radius:10px}
+  .abas button{border:0;background:transparent;padding:7px 14px;border-radius:7px;font-weight:600;color:var(--muted);cursor:pointer}
+  .abas button.ativa{background:var(--panel-2);color:#fff}
+  .espaco{flex:1}
+  .usuario{color:var(--muted);font-size:.85rem}
+
+  .aba{flex:1;min-height:0;display:flex}
+  .aba[hidden]{display:none}
+
+  /* Editor */
+  .editor{flex:1;display:grid;grid-template-columns:1fr 320px;min-height:0}
+  .palco{display:flex;flex-direction:column;min-width:0;background:#0b0f2a}
+  .ferramentas{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+  .ferramentas select{background:var(--panel);border:1px solid var(--border-2);border-radius:8px;padding:6px 8px}
+  .status{font-size:.82rem;color:var(--muted);margin-left:4px}
+  .status.sujo{color:var(--aviso)}
+  .tela-wrap{flex:1;overflow:auto;display:flex;justify-content:center;padding:16px}
+  .tela-wrap iframe{width:100%;max-width:100%;height:100%;min-height:600px;border:0;border-radius:10px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5);transition:max-width .25s}
+  .tela-wrap.celular iframe{max-width:390px}
+  .carregando{color:var(--muted);align-self:center}
+
+  .lateral{border-left:1px solid var(--border);background:var(--bg-2);overflow:auto;padding:16px}
+  .lateral h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:4px 0 10px}
+  .bloco{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px}
+  .vazio{color:var(--muted);line-height:1.55}
+  .trilha{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+  .trilha button{border:1px solid var(--border-2);background:transparent;border-radius:6px;padding:3px 7px;font-size:.75rem;cursor:pointer;color:var(--muted)}
+  .trilha button.atual{border-color:var(--cyan-2);color:#fff}
+  .acoes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .cores{display:grid;gap:8px}
+  .cor{display:flex;align-items:center;gap:10px;justify-content:space-between}
+  .cor input[type=color]{width:42px;height:30px;border:1px solid var(--border-2);border-radius:6px;background:none;padding:2px;cursor:pointer}
+  .dica{color:var(--muted);font-size:.8rem;line-height:1.5;margin-top:8px}
+
+  /* Integrações e histórico */
+  .pagina{flex:1;overflow:auto;padding:24px}
+  .pagina-in{max-width:760px;margin:0 auto}
+  .pagina h2{font-size:1.3rem;margin-bottom:6px}
+  .pagina > .pagina-in > p{color:var(--muted);margin-bottom:20px;line-height:1.55}
+  .grupo{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px}
+  .grupo h3{font-size:1rem;margin-bottom:4px}
+  .grupo > p{color:var(--muted);margin-bottom:16px;line-height:1.5;font-size:.88rem}
+  .dois{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  @media (max-width:700px){.dois{grid-template-columns:1fr}.editor{grid-template-columns:1fr}.lateral{border-left:0;border-top:1px solid var(--border);max-height:45vh}}
+  .selo{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+  .selo.sim{background:rgba(52,211,153,.15);color:var(--ok)} .selo.nao{background:rgba(251,191,36,.15);color:var(--aviso)}
+  .linha-segredo{display:flex;gap:8px}
+  .linha-segredo input{flex:1}
+  .rodape-salvar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 4px;display:flex;align-items:center;gap:12px}
+  .lista{display:grid;gap:8px}
+  .item{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .item div{flex:1;min-width:0}
+  .item b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item span{color:var(--muted);font-size:.8rem}
+  details.ajuda{margin-top:8px;color:var(--muted);font-size:.84rem;line-height:1.6}
+  details.ajuda summary{cursor:pointer;color:var(--cyan-2)}
+  details.ajuda ol{padding-left:18px;margin-top:6px}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel-2);border:1px solid var(--border-2);padding:12px 18px;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;transition:.25s;z-index:50;max-width:90vw}
+  .toast.on{opacity:1;transform:translateX(-50%)}
+  .toast.erro{border-color:rgba(248,113,113,.5)} .toast.ok{border-color:rgba(52,211,153,.5)}
+  .modal-fundo{position:fixed;inset:0;background:rgba(0,0,10,.7);display:grid;place-items:center;z-index:60;padding:20px}
+  .modal{background:var(--panel);border:1px solid var(--border-2);border-radius:16px;padding:22px;max-width:420px;width:100%}
+  .modal h3{margin-bottom:8px}
+  .modal p{color:var(--muted);line-height:1.55;margin-bottom:18px}
+  .modal .campo{margin-bottom:16px}
+  .modal .botoes{display:flex;gap:8px;justify-content:flex-end}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section class="login" id="tela-login" hidden>
+  <form id="form-login">
+    <h1>Painel do site</h1>
+    <p>Entre com a mesma conta de Administrador Proprietário do Portal do Cliente True Elo.</p>
+    <div class="campo"><label for="l-email">E-mail</label><input id="l-email" type="email" autocomplete="username" required></div>
+    <div class="campo"><label for="l-senha">Senha</label><input id="l-senha" type="password" autocomplete="current-password" required></div>
+    <button class="btn btn-pri btn-full" type="submit" id="l-entrar">Entrar</button>
+    <p class="msg erro" id="l-msg"></p>
+    <p style="margin:14px 0 0;font-size:.82rem"><a href="https://portal.trueelo.com.br/" target="_blank" rel="noopener">Esqueci minha senha (recuperar pelo portal)</a></p>
+  </form>
+</section>
+
+<!-- ============ APP ============ -->
+<div class="app" id="app" hidden>
+  <header class="barra">
+    <div class="marca">True Elo <span>Painel do site</span></div>
+    <nav class="abas" role="tablist">
+      <button class="ativa" data-aba="editor" role="tab">Editar site</button>
+      <button data-aba="integracoes" role="tab">Integrações</button>
+      <button data-aba="historico" role="tab">Histórico</button>
+    </nav>
+    <div class="espaco"></div>
+    <a class="btn btn-sm" href="/" target="_blank" rel="noopener">Ver o site</a>
+    <span class="usuario" id="usuario"></span>
+    <button class="btn btn-sm" id="sair" type="button">Sair</button>
+  </header>
+
+  <!-- ---------- EDITOR ---------- -->
+  <section class="aba" data-aba="editor">
+    <div class="editor">
+      <div class="palco">
+        <div class="ferramentas">
+          <select id="pagina" aria-label="Página">
+            <option value="index.html">Página inicial</option>
+            <option value="analise.html">Página do diagnóstico</option>
+          </select>
+          <button class="btn btn-sm" id="desfazer" type="button" title="Desfazer (Ctrl+Z)" disabled>↶ Desfazer</button>
+          <button class="btn btn-sm" id="refazer" type="button" title="Refazer (Ctrl+Y)" disabled>↷ Refazer</button>
+          <button class="btn btn-sm" id="ver-celular" type="button">📱 Celular</button>
+          <span class="status" id="status">Carregando...</span>
+          <div class="espaco"></div>
+          <button class="btn btn-sm" id="descartar" type="button" disabled>Descartar</button>
+          <button class="btn btn-pri btn-sm" id="publicar" type="button" disabled>Publicar alterações</button>
+        </div>
+        <div class="tela-wrap" id="tela-wrap">
+          <p class="carregando" id="carregando">Carregando a página...</p>
+          <iframe id="quadro" title="Página em edição" hidden></iframe>
+        </div>
+      </div>
+
+      <aside class="lateral">
+        <h3>Elemento selecionado</h3>
+        <div class="bloco" id="painel-elemento">
+          <p class="vazio">Clique em qualquer texto, botão ou seção da página para editar.<br><br>Textos: clique e digite direto na página.</p>
+        </div>
+
+        <h3>Cores do site</h3>
+        <div class="bloco">
+          <div class="cores" id="cores"></div>
+          <p class="dica">Muda a cor em todo o site de uma vez.</p>
+        </div>
+
+        <div class="bloco">
+          <p class="dica" style="margin:0"><b style="color:#fff">Como funciona:</b> as mudanças ficam só aqui até você clicar em <b style="color:#fff">Publicar alterações</b>. Depois de publicar, o site atualiza em cerca de 1 minuto. Toda publicação fica no Histórico e pode ser desfeita.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ---------- INTEGRAÇÕES ---------- -->
+  <section class="aba pagina" data-aba="integracoes" hidden>
+    <div class="pagina-in">
+      <h2>Integrações</h2>
+      <p>Pixel, API de Conversões, Google Analytics, Google Ads e atendimento do site trueelo.com.br. As mudanças valem na hora, sem precisar publicar o site. As chaves secretas ficam trancadas no servidor e não aparecem de novo.</p>
+
+      <form id="form-int">
+        <div class="grupo">
+          <h3>Meta (Facebook e Instagram)</h3>
+          <p>O Pixel registra as visitas no navegador e a API de Conversões envia os mesmos eventos pelo servidor, com dados do lead criptografados (rastreamento avançado). Os dois usam o mesmo ID de evento, então a Meta não conta duas vezes.</p>
+          <div class="dois">
+            <div class="campo"><label for="i-pixel">ID do Pixel</label><input id="i-pixel" data-set="site_meta_pixel_id" inputmode="numeric" placeholder="1234567890123456"><small>Gerenciador de Eventos → Fontes de dados → seu Pixel.</small></div>
+            <div class="campo"><label for="i-teste">Código de teste de eventos (opcional)</label><input id="i-teste" data-set="site_meta_test_code" placeholder="TEST12345"><small>Use só enquanto testa em "Testar eventos". Depois apague.</small></div>
+          </div>
+          <div class="campo">
+            <label for="i-capi">Token da API de Conversões <span class="selo" id="s-site_meta_capi_token"></span></label>
+            <div class="linha-segredo"><input id="i-capi" data-sec="site_meta_capi_token" type="password" autocomplete="off" placeholder="Cole um token para trocar"><button class="btn btn-sm btn-perigo" type="button" data-remover="site_meta_capi_token">Remover</button></div>
+            <small id="capi-info"></small>
+          </div>
+        </div>
+
+        <div class="grupo">
+          <h3>Google Analytics 4</h3>
+          <p>Visitas e cliques vão pelo navegador. Os eventos de lead e de agendamento vão também pelo servidor (Measurement Protocol), para não se perderem quando o navegador bloqueia o Google.</p>
+          <div class="dois">
+            <div class="campo"><label for="i-ga">ID de medição</label><input id="i-ga" data-set="site_ga4_id" placeholder="G-XXXXXXXXXX"><small>Analytics → Administrador → Fluxos de dados → seu site.</small></div>
+            <div class="campo">
+              <label for="i-mp">Chave secreta do Measurement Protocol <span class="selo" id="s-site_ga4_api_secret"></span></label>
+              <div class="linha-segredo"><input id="i-mp" data-sec="site_ga4_api_secret" type="password" autocomplete="off" placeholder="Cole para trocar"><button class="btn btn-sm btn-perigo" type="button" data-remover="site_ga4_api_secret">Remover</button></div>
+              <small>Mesmo fluxo de dados → Chaves secretas da API do Measurement Protocol.</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="grupo">
+          <h3>Google Ads</h3>
+          <p>Conversões otimizadas ligadas: quando a pessoa deixa e-mail e WhatsApp, o Google recebe esses dados criptografados para atribuir melhor a conversão.</p>
+          <div class="campo"><label for="i-ads">ID do Google Ads</label><input id="i-ads" data-set="site_gads_id" placeholder="AW-123456789"><small>Google Ads → Metas → Conversões → Configurar a tag.</small></div>
+          <div class="dois">
+            <div class="campo"><label for="i-ads-lead">Rótulo da conversão "Lead do site"</label><input id="i-ads-lead" data-set="site_gads_lead_label" placeholder="AbCdEfGhIjk"><small>Parte depois da barra em AW-123456789/<b>AbCdEfGhIjk</b>.</small></div>
+            <div class="campo"><label for="i-ads-agenda">Rótulo da conversão "Agendou conversa"</label><input id="i-ads-agenda" data-set="site_gads_schedule_label" placeholder="AbCdEfGhIjk"><small>Deixe vazio se não quiser medir.</small></div>
+          </div>
+        </div>
+
+        <div class="grupo">
+          <h3>Atendimento</h3>
+          <p>Usados nos botões da página do diagnóstico.</p>
+          <div class="dois">
+            <div class="campo"><label for="i-cal">Link do Calendly</label><input id="i-cal" data-set="site_calendly_url" placeholder="https://calendly.com/seu-usuario/30min"></div>
+            <div class="campo"><label for="i-wa">WhatsApp (com 55 e DDD)</label><input id="i-wa" data-set="site_whatsapp" inputmode="numeric" placeholder="5583900000000"></div>
+          </div>
+        </div>
+
+        <div class="grupo">
+          <h3>Publicação do site</h3>
+          <p>O botão "Publicar alterações" do editor grava as páginas no GitHub, onde o site fica hospedado. Para isso, o painel precisa de um token do GitHub.</p>
+          <div class="campo">
+            <label for="i-gh">Token do GitHub <span class="selo" id="s-github_token"></span></label>
+            <div class="linha-segredo"><input id="i-gh" data-sec="github_token" type="password" autocomplete="off" placeholder="github_pat_..."><button class="btn btn-sm btn-perigo" type="button" data-remover="github_token">Remover</button></div>
+            <details class="ajuda">
+              <summary>Como gerar o token (2 minutos)</summary>
+              <ol>
+                <li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> (é o "Fine-grained token").</li>
+                <li><b>Token name</b> (nome): <i>Painel True Elo</i>. <b>Expiration</b> (validade): escolha "Custom" e uma data de 1 ano.</li>
+                <li><b>Repository access</b> (acesso aos repositórios): "Only select repositories" e escolha <b>trueelo-site</b>.</li>
+                <li><b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b>: "Read and write".</li>
+                <li>Clique em <b>Generate token</b> (gerar), copie e cole aqui. Depois clique em Salvar.</li>
+              </ol>
+            </details>
+          </div>
+        </div>
+
+        <div class="rodape-salvar">
+          <button class="btn btn-pri" type="submit" id="salvar-int">Salvar integrações</button>
+          <span class="msg" id="int-msg"></span>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ---------- HISTÓRICO ---------- -->
+  <section class="aba pagina" data-aba="historico" hidden>
+    <div class="pagina-in">
+      <h2>Histórico</h2>
+      <p>Cada publicação fica guardada. Se algo der errado, restaure uma versão anterior.</p>
+      <div class="campo" style="max-width:280px">
+        <label for="h-pagina">Página</label>
+        <select id="h-pagina"><option value="index.html">Página inicial</option><option value="analise.html">Página do diagnóstico</option></select>
+      </div>
+      <div class="lista" id="h-lista"><p class="vazio">Carregando...</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+  var SUPABASE_URL = 'https://luoxfwuhcqlhwsxoxykf.supabase.co';
+  var ANON = 'sb_publishable_DW2tm6cIGHdW9cVdSpTQvQ_rW-UvZJ3';
+  var sb = supabase.createClient(SUPABASE_URL, ANON, { auth: { storageKey: 'te-site-admin' } });
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  // ---------- Utilidades ----------
+  var toastTimer;
+  function toast(txt, tipo) {
+    var t = $('#toast'); t.textContent = txt; t.className = 'toast on ' + (tipo || '');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.className = 'toast'; }, 4200);
+  }
+  function confirmar(titulo, texto, botao, perigo) {
+    return new Promise(function (ok) {
+      var f = document.createElement('div'); f.className = 'modal-fundo';
+      f.innerHTML = '<div class="modal" role="dialog"><h3></h3><p></p><div class="botoes"><button class="btn" data-r="0">Cancelar</button><button class="btn ' + (perigo ? 'btn-perigo' : 'btn-pri') + '" data-r="1"></button></div></div>';
+      f.querySelector('h3').textContent = titulo; f.querySelector('p').textContent = texto; f.querySelector('[data-r="1"]').textContent = botao;
+      f.addEventListener('click', function (e) { var b = e.target.closest('[data-r]'); if (b || e.target === f) { f.remove(); ok(b && b.dataset.r === '1'); } });
+      document.body.appendChild(f); f.querySelector('[data-r="1"]').focus();
+    });
+  }
+  function perguntar(titulo, rotulo, valor) {
+    return new Promise(function (ok) {
+      var f = document.createElement('div'); f.className = 'modal-fundo';
+      f.innerHTML = '<form class="modal"><h3></h3><div class="campo"><label></label><input></div><div class="botoes"><button type="button" class="btn" data-r="0">Cancelar</button><button type="submit" class="btn btn-pri">Aplicar</button></div></form>';
+      f.querySelector('h3').textContent = titulo; f.querySelector('label').textContent = rotulo;
+      var inp = f.querySelector('input'); inp.value = valor || '';
+      f.querySelector('form').onsubmit = function (e) { e.preventDefault(); f.remove(); ok(inp.value); };
+      f.querySelector('[data-r="0"]').onclick = function () { f.remove(); ok(null); };
+      document.body.appendChild(f); inp.focus(); inp.select();
+    });
+  }
+  function api(action, dados) {
+    return sb.auth.getSession().then(function (r) {
+      var token = r.data.session && r.data.session.access_token;
+      if (!token) throw new Error('Sessão expirada. Entre de novo.');
+      return fetch(SUPABASE_URL + '/functions/v1/site-admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, apikey: ANON },
+        body: JSON.stringify(Object.assign({ action: action }, dados || {}))
+      });
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (j) {
+        if (res.status === 401) { mostraLogin(); throw new Error(j.error || 'Sessão expirada.'); }
+        if (!res.ok) throw new Error(j.error || 'Erro ' + res.status);
+        return j;
+      });
+    });
+  }
+
+  // ---------- Login ----------
+  function mostraLogin() { $('#app').hidden = true; $('#tela-login').hidden = false; }
+  function mostraApp(info) {
+    $('#tela-login').hidden = true; $('#app').hidden = false;
+    $('#usuario').textContent = info.me && info.me.name ? info.me.name : '';
+    preencheIntegracoes(info);
+    if (!editor.carregado) editor.abrir($('#pagina').value);
+  }
+  function entrar() {
+    api('integrations_get').then(mostraApp).catch(function (e) {
+      if (/Propriet/.test(e.message)) { sb.auth.signOut(); $('#l-msg').textContent = e.message; }
+      mostraLogin();
+    });
+  }
+  $('#form-login').addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('#l-msg').textContent = ''; $('#l-entrar').disabled = true;
+    sb.auth.signInWithPassword({ email: $('#l-email').value.trim(), password: $('#l-senha').value })
+      .then(function (r) {
+        $('#l-entrar').disabled = false;
+        if (r.error) { $('#l-msg').textContent = 'E-mail ou senha incorretos.'; return; }
+        $('#l-senha').value = '';
+        entrar();
+      });
+  });
+  $('#sair').addEventListener('click', function () {
+    var sair = function () { sb.auth.signOut().then(function () { location.reload(); }); };
+    if (editor.sujo) confirmar('Sair sem publicar?', 'Você tem alterações que ainda não foram publicadas. Elas serão perdidas.', 'Sair', true).then(function (ok) { if (ok) sair(); });
+    else sair();
+  });
+  sb.auth.getSession().then(function (r) { if (r.data.session) entrar(); else mostraLogin(); });
+
+  // ---------- Abas ----------
+  $$('.abas button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $$('.abas button').forEach(function (x) { x.classList.toggle('ativa', x === b); });
+      $$('.aba').forEach(function (a) { a.hidden = a.dataset.aba !== b.dataset.aba; });
+      if (b.dataset.aba === 'historico') historico();
+    });
+  });
+
+  // ---------- Integrações ----------
+  function preencheIntegracoes(info) {
+    $$('[data-set]').forEach(function (i) { i.value = (info.settings || {})[i.dataset.set] || ''; });
+    $$('[data-sec]').forEach(function (i) { i.value = ''; });
+    ['site_meta_capi_token', 'site_ga4_api_secret', 'github_token'].forEach(function (k) {
+      var s = (info.secrets || {})[k] || {}; var el = $('#s-' + k);
+      el.className = 'selo ' + (s.set ? 'sim' : 'nao');
+      el.textContent = s.set ? 'configurado' + (s.updated_at ? ' em ' + new Date(s.updated_at).toLocaleDateString('pt-BR') : '') : 'não configurado';
+      var btn = $('[data-remover="' + k + '"]'); btn.hidden = !s.set;
+    });
+    $('#capi-info').textContent = (info.secrets.site_meta_capi_token || {}).set
+      ? 'O site usa este token.'
+      : (info.portal_capi ? 'Vazio: o site está usando o mesmo token do Portal do Cliente (mesmo Pixel). Só preencha se quiser um token separado.' : 'Gerenciador de Eventos → seu Pixel → Configurações → API de Conversões → Gerar token de acesso.');
+  }
+  var remover = {};
+  $$('[data-remover]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.dataset.remover;
+      confirmar('Remover esta chave?', 'Ela será apagada do servidor quando você clicar em Salvar integrações.', 'Remover', true).then(function (ok) {
+        if (!ok) return; remover[k] = true; var el = $('#s-' + k); el.className = 'selo nao'; el.textContent = 'será removido ao salvar'; b.hidden = true;
+      });
+    });
+  });
+  $('#form-int').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var settings = {}, secrets = {};
+    $$('[data-set]').forEach(function (i) { settings[i.dataset.set] = i.value.trim(); });
+    $$('[data-sec]').forEach(function (i) { if (i.value.trim()) secrets[i.dataset.sec] = i.value.trim(); });
+    Object.keys(remover).forEach(function (k) { if (!secrets[k]) secrets[k] = null; });
+    var erros = [];
+    if (settings.site_ga4_id && !/^G-[A-Z0-9]{4,}$/i.test(settings.site_ga4_id)) erros.push('O ID do GA4 começa com G-.');
+    if (settings.site_gads_id && !/^AW-\d{6,}$/.test(settings.site_gads_id)) erros.push('O ID do Google Ads começa com AW- e tem números.');
+    if (settings.site_meta_pixel_id && !/^\d{10,20}$/.test(settings.site_meta_pixel_id)) erros.push('O ID do Pixel tem só números.');
+    if (settings.site_calendly_url && !/^https:\/\/calendly\.com\//.test(settings.site_calendly_url)) erros.push('O link do Calendly começa com https://calendly.com/.');
+    settings.site_whatsapp = settings.site_whatsapp.replace(/\D/g, '');
+    var msg = $('#int-msg');
+    if (erros.length) { msg.className = 'msg erro'; msg.textContent = erros.join(' '); return; }
+    $('#salvar-int').disabled = true; msg.className = 'msg'; msg.textContent = 'Salvando...';
+    api('integrations_save', { settings: settings, secrets: secrets })
+      .then(function () { remover = {}; return api('integrations_get'); })
+      .then(function (info) { preencheIntegracoes(info); msg.className = 'msg ok'; msg.textContent = 'Salvo. Já está valendo no site.'; })
+      .catch(function (err) { msg.className = 'msg erro'; msg.textContent = err.message; })
+      .then(function () { $('#salvar-int').disabled = false; });
+  });
+
+  // ---------- Histórico ----------
+  function historico() {
+    var lista = $('#h-lista'); var pagina = $('#h-pagina').value;
+    lista.innerHTML = '<p class="vazio">Carregando...</p>';
+    api('history', { path: pagina }).then(function (r) {
+      lista.innerHTML = '';
+      r.commits.forEach(function (c, i) {
+        var d = document.createElement('div'); d.className = 'item';
+        d.innerHTML = '<div><b></b><span></span></div>' + (i === 0 ? '<span class="selo sim">no ar</span>' : '<button class="btn btn-sm" type="button">Restaurar</button>');
+        d.querySelector('b').textContent = c.message.replace(/\s*Co-Authored-By.*$/i, '');
+        d.querySelector('div span').textContent = new Date(c.date).toLocaleString('pt-BR') + ' · ' + c.sha.slice(0, 7);
+        var btn = d.querySelector('button');
+        if (btn) btn.onclick = function () {
+          confirmar('Restaurar esta versão?', 'A página volta a ficar como estava em ' + new Date(c.date).toLocaleString('pt-BR') + '. A versão atual continua no histórico.', 'Restaurar').then(function (ok) {
+            if (!ok) return; btn.disabled = true;
+            api('restore', { path: pagina, commit: c.sha }).then(function () {
+              toast('Versão restaurada. O site atualiza em cerca de 1 minuto.', 'ok');
+              if ($('#pagina').value === pagina) editor.abrir(pagina, true);
+              historico();
+            }).catch(function (e) { toast(e.message, 'erro'); btn.disabled = false; });
+          });
+        };
+        lista.appendChild(d);
+      });
+      if (!r.commits.length) lista.innerHTML = '<p class="vazio">Nenhuma versão encontrada.</p>';
+    }).catch(function (e) { lista.innerHTML = ''; var p = document.createElement('p'); p.className = 'vazio'; p.textContent = e.message; lista.appendChild(p); });
+  }
+  $('#h-pagina').addEventListener('change', historico);
+
+  // =====================================================================
+  // EDITOR VISUAL
+  // =====================================================================
+  var TEXTO = 'h1,h2,h3,h4,h5,p,li,a,button,span,dt,dd,label,legend,small,strong,em,b,blockquote,figcaption,td,th';
+  var BLOCO = 'section,header,footer,nav,article,aside,div,ul,ol,dl,form,figure,main';
+  var NOMES = { section: 'Seção', header: 'Topo', footer: 'Rodapé', nav: 'Menu', h1: 'Título principal', h2: 'Título', h3: 'Subtítulo', h4: 'Subtítulo', p: 'Parágrafo', a: 'Link / botão', button: 'Botão', li: 'Item de lista', ul: 'Lista', ol: 'Lista', img: 'Imagem', div: 'Bloco', span: 'Texto', dt: 'Rótulo', dd: 'Texto', label: 'Rótulo', strong: 'Destaque', em: 'Destaque', form: 'Formulário', main: 'Conteúdo' };
+  var EDITOR_CSS =
+    '[data-te-hover]{outline:2px dashed rgba(79,195,223,.7)!important;outline-offset:2px;cursor:pointer}' +
+    '[data-te-sel]{outline:2px solid #2f7fd6!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(47,127,214,.18)!important}' +
+    '[contenteditable="true"]{cursor:text!important}' +
+    '[data-te-oculto]{opacity:.35!important}' +
+    '.te-mapa-vazio{display:grid!important;place-items:center;color:#9aa3bd;font:600 14px Inter,sans-serif}' +
+    '.flutuante,.te-cookie{display:none!important}' +
+    '*{animation-play-state:paused!important}';
+  var EDITOR_CSS_DIAG = '.tela{display:block!important;animation:none!important;opacity:1!important;transform:none!important;filter:none!important;margin-bottom:60px;padding-bottom:40px;border-bottom:2px dashed rgba(255,255,255,.12)}.opcao{opacity:1!important}';
+
+  var editor = {
+    carregado: false, sujo: false, pagina: null, sha: null, doc: null, sel: null,
+    pilha: [], refazer: [], ultimoHTML: '',
+    abrir: function (pagina, forcar) {
+      var self = this;
+      var segue = function () {
+        self.carregado = true;
+        $('#status').textContent = 'Carregando...'; $('#status').className = 'status';
+        $('#carregando').hidden = false; $('#quadro').hidden = true;
+        api('file_get', { path: pagina }).then(function (r) {
+          self.pagina = pagina; self.sha = r.sha;
+          self.montar(r.content);
+        }).catch(function (e) {
+          $('#carregando').textContent = e.message;
+          $('#status').textContent = '';
+          if (/token do GitHub/.test(e.message)) {
+            $('#carregando').innerHTML = '';
+            var p = document.createElement('p'); p.textContent = e.message; p.style.marginBottom = '12px';
+            var b = document.createElement('button'); b.className = 'btn btn-pri'; b.textContent = 'Abrir Integrações';
+            b.onclick = function () { $('[data-aba="integracoes"]').click(); setTimeout(function () { $('#i-gh').focus(); }, 50); };
+            $('#carregando').appendChild(p); $('#carregando').appendChild(b);
+          }
+        });
+      };
+      if (this.sujo && !forcar) {
+        confirmar('Trocar de página?', 'As alterações não publicadas desta página serão perdidas.', 'Trocar', true).then(function (ok) {
+          if (ok) segue(); else $('#pagina').value = self.pagina;
+        });
+      } else segue();
+    },
+    montar: function (html) {
+      var self = this;
+      // Desliga os scripts da página durante a edição (voltam ao publicar)
+      var parser = new DOMParser();
+      var d = parser.parseFromString(html, 'text/html');
+      d.querySelectorAll('script').forEach(function (s) {
+        s.setAttribute('data-te-type', s.getAttribute('type') || '');
+        s.setAttribute('type', 'text/te-desligado');
+      });
+      var base = d.createElement('base'); base.setAttribute('href', location.origin + '/'); base.setAttribute('data-te-editor', '');
+      d.head.insertBefore(base, d.head.firstChild);
+      var st = d.createElement('style'); st.setAttribute('data-te-editor', '');
+      st.textContent = EDITOR_CSS + (this.pagina === 'analise.html' ? EDITOR_CSS_DIAG : '');
+      d.head.appendChild(st);
+      // Elementos ocultados antes pelo painel aparecem apagados para poder mostrar de novo
+      d.querySelectorAll('[data-te-escondido]').forEach(function (n) { n.removeAttribute('data-te-escondido'); n.removeAttribute('hidden'); n.style.removeProperty('display'); if (!n.getAttribute('style')) n.removeAttribute('style'); n.setAttribute('data-te-oculto', ''); });
+      var mapa = d.getElementById('mapa');
+      if (mapa && !mapa.children.length) { mapa.classList.add('te-mapa-vazio'); mapa.setAttribute('data-te-classe', 'te-mapa-vazio'); mapa.textContent = 'Mapa (aparece no site publicado)'; mapa.setAttribute('data-te-texto', ''); }
+
+      var q = $('#quadro');
+      q.onload = null;
+      q.srcdoc = '<!DOCTYPE html>' + d.documentElement.outerHTML;
+      q.onload = function () {
+        self.doc = q.contentDocument;
+        self.ligar();
+        self.pilha = []; self.refazer = []; self.sujo = false;
+        self.ultimoHTML = self.doc.body.innerHTML;
+        self.marcaStatus();
+        self.montaCores();
+        self.mostraPainel(null);
+        $('#carregando').hidden = true; q.hidden = false;
+      };
+    },
+    ligar: function () {
+      var self = this, doc = this.doc;
+      doc.addEventListener('mouseover', function (e) {
+        var el = self.alvo(e.target); if (!el) return;
+        doc.querySelectorAll('[data-te-hover]').forEach(function (x) { x.removeAttribute('data-te-hover'); });
+        if (el !== self.sel) el.setAttribute('data-te-hover', '');
+      });
+      doc.addEventListener('mouseout', function (e) { if (e.target.removeAttribute) e.target.removeAttribute('data-te-hover'); });
+      doc.addEventListener('click', function (e) {
+        var link = e.target.closest('a,button');
+        if (link) e.preventDefault();
+        var el = self.alvo(e.target);
+        if (el) self.selecionar(el);
+      }, true);
+      doc.addEventListener('submit', function (e) { e.preventDefault(); }, true);
+      doc.addEventListener('input', function () { self.mudou(); });
+      doc.addEventListener('keydown', function (e) { self.atalhos(e); });
+      doc.addEventListener('paste', function (e) {
+        // Cola só texto, sem formatação de outros sites
+        if (!e.target.closest('[contenteditable="true"]')) return;
+        e.preventDefault();
+        var t = (e.clipboardData || window.clipboardData).getData('text/plain');
+        doc.execCommand('insertText', false, t);
+      });
+    },
+    alvo: function (el) {
+      if (!el || el.nodeType !== 1 || el === this.doc.body || el === this.doc.documentElement) return null;
+      if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') el = el.closest('svg');
+      if (el.tagName.toLowerCase() === 'svg' && el.parentElement) el = el.parentElement;
+      return el;
+    },
+    selecionar: function (el) {
+      var doc = this.doc;
+      doc.querySelectorAll('[data-te-sel]').forEach(function (x) { x.removeAttribute('data-te-sel'); });
+      doc.querySelectorAll('[contenteditable]').forEach(function (x) { if (x !== el) x.removeAttribute('contenteditable'); });
+      this.sel = el;
+      el.removeAttribute('data-te-hover');
+      el.setAttribute('data-te-sel', '');
+      if (this.ehTexto(el)) { el.setAttribute('contenteditable', 'true'); el.focus(); }
+      this.mostraPainel(el);
+    },
+    ehTexto: function (el) {
+      if (!el.matches(TEXTO)) return false;
+      if (el.id === 'mapa') return false;
+      // Só edita direto quando o elemento tem texto próprio
+      return Array.prototype.some.call(el.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); }) || !el.children.length;
+    },
+    nome: function (el) {
+      var t = el.tagName.toLowerCase();
+      if (t === 'a' && /btn/.test(el.className)) return 'Botão';
+      return NOMES[t] || t.toUpperCase();
+    },
+    mostraPainel: function (el) {
+      var self = this, p = $('#painel-elemento');
+      if (!el) { p.innerHTML = '<p class="vazio">Clique em qualquer texto, botão ou seção da página para editar.<br><br>Textos: clique e digite direto na página. Use Ctrl+B para negrito.</p>'; return; }
+      p.innerHTML = '';
+      // Trilha (do elemento até a seção)
+      var trilha = document.createElement('div'); trilha.className = 'trilha';
+      var cadeia = [], x = el;
+      while (x && x !== this.doc.body && cadeia.length < 6) { cadeia.unshift(x); x = x.parentElement; }
+      cadeia.forEach(function (c) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = self.nome(c);
+        if (c === el) b.className = 'atual';
+        b.onclick = function () { self.selecionar(c); };
+        trilha.appendChild(b);
+      });
+      p.appendChild(trilha);
+
+      var titulo = document.createElement('p'); titulo.style.cssText = 'font-weight:700;margin-bottom:10px';
+      titulo.textContent = this.nome(el) + (this.ehTexto(el) ? ' · clique na página e digite' : '');
+      p.appendChild(titulo);
+
+      var acoes = document.createElement('div'); acoes.className = 'acoes';
+      function botao(txt, fn, extra) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm ' + (extra || ''); b.textContent = txt; b.onclick = fn; acoes.appendChild(b); return b; }
+
+      var link = el.closest('a');
+      if (link) botao('🔗 Trocar link', function () {
+        perguntar('Para onde o botão leva?', 'Endereço (ex.: analise.html, #contato, https://...)', link.getAttribute('href')).then(function (v) {
+          if (v === null) return; link.setAttribute('href', v.trim()); self.mudou(); toast('Link alterado.', 'ok');
+        });
+      });
+      var img = el.tagName === 'IMG' ? el : null;
+      if (img) botao('🖼 Trocar imagem', function () {
+        perguntar('Nova imagem', 'Endereço da imagem (https://...)', img.getAttribute('src')).then(function (v) {
+          if (v) { img.setAttribute('src', v.trim()); self.mudou(); }
+        });
+      });
+      botao('⬆ Subir', function () { var a = el.previousElementSibling; if (a) { el.parentNode.insertBefore(el, a); self.mudou(); } });
+      botao('⬇ Descer', function () { var b = el.nextElementSibling; if (b) { el.parentNode.insertBefore(b, el); self.mudou(); } });
+      botao('⧉ Duplicar', function () {
+        var c = el.cloneNode(true);
+        c.removeAttribute('data-te-sel'); c.removeAttribute('contenteditable');
+        c.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+        if (c.id) c.removeAttribute('id');
+        el.parentNode.insertBefore(c, el.nextSibling); self.mudou(); self.selecionar(c);
+      });
+      var oculto = el.hasAttribute('hidden') || el.hasAttribute('data-te-oculto');
+      botao(oculto ? '👁 Mostrar' : '🚫 Ocultar', function () {
+        if (el.hasAttribute('data-te-oculto')) { el.removeAttribute('data-te-oculto'); el.removeAttribute('hidden'); }
+        else { el.setAttribute('data-te-oculto', ''); }
+        self.mudou(); self.mostraPainel(el);
+      });
+      botao('🗑 Excluir', function () {
+        confirmar('Excluir ' + self.nome(el).toLowerCase() + '?', 'Você pode desfazer com o botão Desfazer, enquanto não publicar.', 'Excluir', true).then(function (ok) {
+          if (!ok) return; var pai = el.parentElement; el.remove(); self.mudou(); self.sel = null; self.mostraPainel(pai && pai !== self.doc.body ? pai : null);
+          if (pai && pai !== self.doc.body) self.selecionar(pai);
+        });
+      }, 'btn-perigo');
+      p.appendChild(acoes);
+
+      if (el.hasAttribute('data-te-oculto')) {
+        var aviso = document.createElement('p'); aviso.className = 'dica'; aviso.textContent = 'Oculto: aparece apagado aqui e não aparece no site publicado.'; p.appendChild(aviso);
+      }
+      if (el.closest('[id="mapa"]')) {
+        var am = document.createElement('p'); am.className = 'dica'; am.textContent = 'O mapa é desenhado automaticamente no site publicado.'; p.appendChild(am);
+      }
+    },
+    mudou: function () {
+      var html = this.doc.body.innerHTML;
+      if (html === this.ultimoHTML) return;
+      var self = this;
+      clearTimeout(this.tPilha);
+      var anterior = this.ultimoHTML;
+      this.tPilha = setTimeout(function () {
+        self.pilha.push(anterior); if (self.pilha.length > 80) self.pilha.shift();
+        self.refazer = [];
+        self.ultimoHTML = self.doc.body.innerHTML;
+        self.marcaStatus();
+      }, 350);
+      this.sujo = true; this.marcaStatus();
+    },
+    restaura: function (html) {
+      this.doc.body.innerHTML = html;
+      this.ultimoHTML = html;
+      this.sel = null; this.mostraPainel(null);
+      this.doc.querySelectorAll('[data-te-sel],[data-te-hover]').forEach(function (x) { x.removeAttribute('data-te-sel'); x.removeAttribute('data-te-hover'); });
+      this.doc.querySelectorAll('[contenteditable]').forEach(function (x) { x.removeAttribute('contenteditable'); });
+      this.sujo = true; this.marcaStatus();
+    },
+    desfazer: function () { if (!this.pilha.length) return; this.refazer.push(this.doc.body.innerHTML); this.restaura(this.pilha.pop()); },
+    refaz: function () { if (!this.refazer.length) return; this.pilha.push(this.doc.body.innerHTML); this.restaura(this.refazer.pop()); },
+    atalhos: function (e) {
+      var mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); this.desfazer(); }
+      else if (mod && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); this.refaz(); }
+      else if (e.key === 'Escape') { this.doc.activeElement && this.doc.activeElement.blur(); }
+    },
+    marcaStatus: function () {
+      $('#desfazer').disabled = !this.pilha.length && !this.sujo;
+      $('#refazer').disabled = !this.refazer.length;
+      $('#publicar').disabled = !this.sujo;
+      $('#descartar').disabled = !this.sujo;
+      var s = $('#status');
+      s.textContent = this.sujo ? 'Alterações não publicadas' : 'Igual ao site no ar';
+      s.className = 'status' + (this.sujo ? ' sujo' : '');
+    },
+    // Cores: variáveis do :root no primeiro <style>
+    montaCores: function () {
+      var self = this, box = $('#cores'); box.innerHTML = '';
+      var st = this.doc.querySelector('style:not([data-te-editor])');
+      if (!st) { box.innerHTML = '<p class="vazio">Sem cores editáveis nesta página.</p>'; return; }
+      var NOMES_COR = { '--bg': 'Fundo', '--bg-2': 'Fundo das seções alternadas', '--panel': 'Fundo dos cartões', '--panel-2': 'Cartões (destaque)', '--text': 'Texto', '--muted': 'Texto secundário', '--cyan': 'Cor de destaque', '--cyan-2': 'Destaque claro', '--cyan-bright': 'Destaque claro', '--gold': 'Dourado', '--gold-bright': 'Dourado claro', '--blue': 'Azul' };
+      var re = /(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,6})\b/g, m, vistos = {};
+      var css = st.textContent.split('}')[0];
+      while ((m = re.exec(css))) {
+        if (vistos[m[1]] || !NOMES_COR[m[1]]) continue; vistos[m[1]] = 1;
+        (function (nome, valor) {
+          var linha = document.createElement('label'); linha.className = 'cor';
+          var t = document.createElement('span'); t.textContent = NOMES_COR[nome];
+          var i = document.createElement('input'); i.type = 'color';
+          i.value = valor.length === 4 ? '#' + valor[1] + valor[1] + valor[2] + valor[2] + valor[3] + valor[3] : valor;
+          i.oninput = function () {
+            var alvo = self.doc.querySelector('style:not([data-te-editor])');
+            var txt = alvo.textContent, fim = txt.indexOf('}');
+            var topo = txt.slice(0, fim).replace(new RegExp('(' + nome + '\\s*:\\s*)#[0-9a-fA-F]{3,6}'), '$1' + i.value);
+            alvo.textContent = topo + txt.slice(fim);
+            self.sujo = true; self.coresMudaram = true; self.marcaStatus();
+          };
+          linha.appendChild(t); linha.appendChild(i); box.appendChild(linha);
+        })(m[1], m[2]);
+      }
+      if (!box.children.length) box.innerHTML = '<p class="vazio">Sem cores editáveis nesta página.</p>';
+    },
+    // Gera o HTML final, sem nada do editor
+    htmlFinal: function () {
+      var raiz = this.doc.documentElement.cloneNode(true);
+      raiz.querySelectorAll('[data-te-editor]').forEach(function (n) { n.remove(); });
+      raiz.querySelectorAll('[data-te-sel],[data-te-hover]').forEach(function (n) { n.removeAttribute('data-te-sel'); n.removeAttribute('data-te-hover'); });
+      raiz.querySelectorAll('[contenteditable]').forEach(function (n) { n.removeAttribute('contenteditable'); });
+      raiz.querySelectorAll('[data-te-oculto]').forEach(function (n) { n.removeAttribute('data-te-oculto'); n.setAttribute('hidden', ''); n.setAttribute('data-te-escondido', ''); n.style.display = 'none'; });
+      raiz.querySelectorAll('[data-te-texto]').forEach(function (n) { n.textContent = ''; n.removeAttribute('data-te-texto'); });
+      raiz.querySelectorAll('[data-te-classe]').forEach(function (n) { n.classList.remove(n.getAttribute('data-te-classe')); if (!n.className) n.removeAttribute('class'); n.removeAttribute('data-te-classe'); });
+      raiz.querySelectorAll('script[data-te-type]').forEach(function (s) {
+        var t = s.getAttribute('data-te-type'); s.removeAttribute('data-te-type');
+        if (t) s.setAttribute('type', t); else s.removeAttribute('type');
+      });
+      return '<!DOCTYPE html>\n' + raiz.outerHTML + '\n';
+    },
+    publicar: function () {
+      var self = this;
+      if (this.doc.activeElement) this.doc.activeElement.blur();
+      var html = this.htmlFinal();
+      if (html.indexOf('/js/track.js') < 0) {
+        toast('A página perdeu o rastreamento. Desfaça a última exclusão antes de publicar.', 'erro'); return;
+      }
+      confirmar('Publicar alterações?', 'A página "' + $('#pagina').selectedOptions[0].textContent + '" será atualizada no site em cerca de 1 minuto. A versão atual fica guardada no Histórico.', 'Publicar').then(function (ok) {
+        if (!ok) return;
+        $('#publicar').disabled = true; $('#status').textContent = 'Publicando...';
+        api('file_save', { path: self.pagina, content: html, sha: self.sha }).then(function (r) {
+          self.sha = r.sha; self.sujo = false; self.pilha = []; self.refazer = []; self.ultimoHTML = self.doc.body.innerHTML; self.marcaStatus();
+          toast('Publicado! O site atualiza em cerca de 1 minuto.', 'ok');
+        }).catch(function (e) { toast(e.message, 'erro'); self.marcaStatus(); });
+      });
+    }
+  };
+
+  $('#pagina').addEventListener('change', function () { editor.abrir(this.value); });
+  $('#desfazer').addEventListener('click', function () { editor.desfazer(); });
+  $('#refazer').addEventListener('click', function () { editor.refaz(); });
+  $('#publicar').addEventListener('click', function () { editor.publicar(); });
+  $('#descartar').addEventListener('click', function () {
+    confirmar('Descartar alterações?', 'Tudo o que você mudou desde a última publicação será perdido.', 'Descartar', true).then(function (ok) { if (ok) editor.abrir(editor.pagina, true); });
+  });
+  $('#ver-celular').addEventListener('click', function () {
+    var w = $('#tela-wrap'); var cel = w.classList.toggle('celular');
+    this.textContent = cel ? '🖥 Computador' : '📱 Celular';
+  });
+  document.addEventListener('keydown', function (e) { if (editor.doc && !$('#app').hidden && !e.target.closest('input,select,textarea')) editor.atalhos(e); });
+  window.addEventListener('beforeunload', function (e) { if (editor.sujo) { e.preventDefault(); e.returnValue = ''; } });
+})();
+</script>
+</body>
+</html>
